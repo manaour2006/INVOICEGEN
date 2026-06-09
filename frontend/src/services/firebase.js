@@ -1,6 +1,8 @@
 import { initializeApp } from 'firebase/app';
 import { getAuth } from 'firebase/auth';
 import { getFirestore } from 'firebase/firestore';
+import { getStorage } from 'firebase/storage';
+import { getAnalytics, isSupported } from "firebase/analytics";
 
 const firebaseConfig = {
     apiKey: import.meta.env.VITE_FIREBASE_API_KEY,
@@ -12,11 +14,26 @@ const firebaseConfig = {
     measurementId: import.meta.env.VITE_FIREBASE_MEASUREMENT_ID
 };
 
-const app = initializeApp(firebaseConfig);
-export const auth = getAuth(app);
-export const db = getFirestore(app);
-import { getStorage } from 'firebase/storage';
-export const storage = getStorage(app);
-// Initialize analytics if supported (optional, mostly for web)
-import { getAnalytics, isSupported } from "firebase/analytics";
-export const analytics = isSupported().then(yes => yes ? getAnalytics(app) : null);
+let app = null;
+let auth = null;
+let db = null;
+let storage = null;
+let analytics = null;
+let firebaseError = null;
+
+if (!firebaseConfig.apiKey) {
+    firebaseError = new Error("Firebase API key is missing. Please set VITE_FIREBASE_API_KEY in your environment variables.");
+} else {
+    try {
+        app = initializeApp(firebaseConfig);
+        auth = getAuth(app);
+        db = getFirestore(app);
+        storage = getStorage(app);
+        analytics = isSupported().then(yes => yes ? getAnalytics(app) : null);
+    } catch (error) {
+        console.error("Firebase initialization failed:", error);
+        firebaseError = error;
+    }
+}
+
+export { app, auth, db, storage, analytics, firebaseError };

@@ -4,6 +4,8 @@ import Layout from './components/Layout/Layout';
 import Dashboard from './pages/Dashboard';
 import Login from './pages/Login';
 import { AuthProvider, useAuth } from './context/AuthContext';
+import { firebaseError } from './services/firebase';
+import FirebaseErrorFallback from './components/FirebaseErrorFallback';
 
 import CreateInvoice from './pages/CreateInvoice';
 import Clients from './pages/Clients';
@@ -27,6 +29,10 @@ function ProtectedRoute({ children }) {
 }
 
 function App() {
+  if (firebaseError) {
+    return <FirebaseErrorFallback error={firebaseError} />;
+  }
+
   return (
     <AuthProvider>
       <BrowserRouter>
